@@ -1,0 +1,21 @@
+node_modules/
+dist/
+*.log
+
+# Local installers, experiments and machine-specific maintenance scripts.
+outputs/
+work/
+
+# Personal learning data and screenshot-import payloads.
+lingua-shelf-data*.json
+src/import-words-*.json
+cijian-import*.json
+
+# Local configuration and temporary files.
+.env
+.env.*
+!.env.example
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store

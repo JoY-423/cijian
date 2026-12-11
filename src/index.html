@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>词笺</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="词笺首页">
+        <span class="brand-mark">笺</span>
+        <span>词笺</span>
+      </a>
+      <div class="topbar-copy">你的英语和德语学习收藏夹</div>
+      <div class="topbar-actions">
+        <button id="window-pin-button" class="button button-ghost button-pin" type="button" aria-pressed="false" title="让词笺保持在其他窗口上方" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l-1 7 4 4v2H6v-2l4-4-1-7Z"/><path d="M12 16v6"/></svg>
+          <span id="window-pin-label">窗口置顶</span>
+        </button>
+        <div class="new-entry-menu">
+          <button id="new-entry-button" class="button button-ghost" type="button" aria-haspopup="menu" aria-expanded="false">新建其他内容⌄</button>
+          <div id="entry-type-menu" class="entry-type-menu hidden" role="menu" aria-label="选择内容类型">
+            <button type="button" role="menuitem" data-new-type="phrase"><strong>短语</strong><span>固定搭配与表达</span></button>
+            <button type="button" role="menuitem" data-new-type="sentence"><strong>句子</strong><span>例句与精彩句子</span></button>
+            <button type="button" role="menuitem" data-new-type="article"><strong>文章</strong><span>长段落与文章</span></button>
+          </div>
+        </div>
+        <button id="new-word-button" class="button button-primary button-new-word" type="button"><span>＋</span> 新建单词</button>
+      </div>
+    </header>
+
+    <main id="top" class="layout">
+      <aside class="sidebar">
+        <p class="eyebrow">你的资料库</p>
+        <p class="nav-heading">语言书架</p>
+        <nav class="language-nav" aria-label="语言书架">
+          <button class="language-shelf active" data-language="all"><span class="language-dot all-dot"></span><span>全部语言</span></button>
+          <button class="language-shelf" data-language="en"><span class="language-dot en-dot"></span><span>English 英语</span></button>
+          <button class="language-shelf" data-language="de"><span class="language-dot de-dot"></span><span>Deutsch 德语</span></button>
+        </nav>
+        <p class="nav-heading content-heading">内容类型</p>
+        <nav class="filter-nav" aria-label="内容筛选">
+          <button class="filter active" data-filter="all"><span>全部内容</span><b id="count-all">0</b></button>
+          <button class="filter" data-filter="word"><span>单词</span><b id="count-word">0</b></button>
+          <button class="filter" data-filter="phrase"><span>短语</span><b id="count-phrase">0</b></button>
+          <button class="filter" data-filter="sentence"><span>句子</span><b id="count-sentence">0</b></button>
+          <button class="filter" data-filter="article"><span>文章</span><b id="count-article">0</b></button>
+        </nav>
+        <div class="sidebar-note">
+          <strong>本机保存</strong>
+          <span>你的记录保存在这台电脑中，不需要登录。</span>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="intro">
+          <div>
+            <p class="eyebrow">随手记录，随时找回</p>
+            <h1>把遇到的好内容<br />留在你的书架中。</h1>
+            <p class="intro-text">保存单词、短语、句子和文章。支持英语与德语，并可自动生成中文释义。</p>
+          </div>
+          <div class="stats"><span id="entry-total">0</span><small>条已保存</small></div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="search-input" type="search" placeholder="搜索单词、释义、笔记或标签…" autocomplete="off" />
+          </label>
+          <span id="sort-indicator" class="sort-indicator"></span>
+          <span id="active-language-label" class="active-language-label">全部语言</span>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">✦</div>
+          <h2>还没有内容</h2>
+          <p>保存第一个单词、短语、句子或文章，开始建立自己的学习书架。</p>
+          <button class="button button-primary" data-open-editor>新建第一个单词</button>
+        </div>
+        <div id="entry-list" class="entry-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <dialog id="editor-dialog" class="editor-dialog">
+      <form id="entry-form" method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p id="form-kicker" class="eyebrow">新建记录</p>
+            <h2 id="form-title">把好内容存下来</h2>
+          </div>
+          <button id="close-dialog" class="icon-button" type="button" aria-label="关闭">×</button>
+        </div>
+
+        <input id="entry-id" type="hidden" />
+        <input id="created-at" type="hidden" />
+        <div class="form-grid compact">
+          <label>内容类型
+            <select id="entry-type">
+              <option value="word">单词</option>
+              <option value="phrase">短语</option>
+              <option value="sentence">句子</option>
+              <option value="article">文章</option>
+            </select>
+          </label>
+          <label>原文语言
+            <select id="entry-language">
+              <option value="en">英语 English</option>
+              <option value="de">德语 Deutsch</option>
+            </select>
+          </label>
+          <label class="span-two">内容
+            <textarea id="entry-text" rows="4" required placeholder="例如：make the most of / The small things matter."></textarea>
+          </label>
+        </div>
+
+        <label>中文释义或翻译
+          <div class="translation-field">
+            <textarea id="entry-translation" rows="3" placeholder="点击右侧按钮自动生成，或自己填写"></textarea>
+            <button id="translate-button" class="button button-soft" type="button">查词 / 翻译</button>
+          </div>
+        </label>
+        <p class="translation-hint">单词会自动补充中文释义和词性；短语、句子与文章会生成中文译文。结果可随时手动修改。</p>
+
+        <div class="form-grid">
+          <label>词性 <span class="optional">（单词可自动填写）</span>
+            <input id="entry-part-of-speech" type="text" placeholder="n. 名词 / v. 动词 / adj. 形容词" />
+          </label>
+          <label>标签 <span class="optional">（用逗号分隔）</span>
+            <input id="entry-tags" type="text" placeholder="旅行, 写作, 雅思" />
+          </label>
+          <label class="span-two">我的笔记 <span class="optional">（可选）</span>
+            <textarea id="entry-note" rows="3" placeholder="写下使用场景、联想或你的例句…"></textarea>
+          </label>
+        </div>
+
+        <p id="form-error" class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button id="cancel-button" class="button button-ghost" type="button">取消</button>
+          <button class="button button-primary" type="submit">保存到书架</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="entry-template">
+      <article class="entry-card">
+        <div class="entry-card-top">
+          <div class="badges"><span class="type-badge"></span><span class="language-badge"></span></div>
+          <div class="card-actions"><button class="text-button edit-button">编辑</button><button class="text-button delete-button">删除</button></div>
+        </div>
+        <div class="entry-word-line">
+          <h2 class="entry-text"></h2>
+          <span class="entry-grammar"></span>
+        </div>
+        <p class="entry-translation"></p>
+        <p class="entry-note"></p>
+        <div class="entry-footer"><span class="entry-tags"></span><time></time></div>
+      </article>
+    </template>
+    <script src="renderer.js"></script>
+  </body>
+</html>

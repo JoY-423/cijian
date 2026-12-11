@@ -1,0 +1,35 @@
+{
+  "name": "lingua-shelf",
+  "version": "1.0.8",
+  "description": "A private desktop notebook for English and German learning material.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "package": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.linguashelf.notebook",
+    "productName": "词笺",
+    "electronDist": "node_modules/electron/dist",
+    "icon": "assets/icon.ico",
+    "files": [
+      "src/**/*",
+      "!src/import-words-*.json",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  }
+}
